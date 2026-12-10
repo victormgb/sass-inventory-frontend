@@ -65,8 +65,8 @@ export function InviteForm({ role }: InviteFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const options = roleOptions(role, t);
 
-  // Clear the email input once Laravel confirms the send, so a second invite
-  // does not have to be typed from scratch.
+  // Clear the email input once the API confirms the invitation, so a second
+  // invite does not have to be typed from scratch.
   useEffect(() => {
     if (state.success) {
       formRef.current?.reset();
@@ -120,7 +120,7 @@ export function InviteForm({ role }: InviteFormProps) {
             autoComplete="email"
             placeholder={t("team.invite.emailPlaceholder")}
             aria-invalid={hasEmailError}
-            aria-describedby={hasEmailError ? "invite-email-error" : undefined}
+            aria-describedby={hasEmailError ? "invite-email-error" : "invite-email-hint"}
             className={`block w-full rounded-lg border bg-white py-2.5 pl-10 pr-3 text-sm text-zinc-900 shadow-sm outline-none transition placeholder:text-zinc-400 focus:ring-2 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:ring-zinc-500/20 ${
               hasEmailError
                 ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
@@ -132,7 +132,11 @@ export function InviteForm({ role }: InviteFormProps) {
           <p id="invite-email-error" className="mt-1.5 text-xs text-red-600 dark:text-red-400">
             {emailErrors?.[0]}
           </p>
-        ) : null}
+        ) : (
+          <p id="invite-email-hint" className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-500">
+            {t("team.invite.emailHint")}
+          </p>
+        )}
       </div>
 
       <div>
@@ -190,8 +194,9 @@ export function InviteForm({ role }: InviteFormProps) {
  * control that silently does nothing. Focusing the field selects the whole URL, so
  * a failed copy leaves Ctrl+C working rather than leaving the user stuck.
  *
- * Nothing here is masked: this is the same URL the notification mail carries, and
- * hiding it from the person who just issued the invitation would only make the
+ * Nothing here is masked: this is the only copy of the link that will ever exist,
+ * because the backend stores only the token's hash. Hiding it from the person who
+ * just issued the invitation would leave the invitation undeliverable, and the
  * manual fallback unusable.
  */
 function InviteLinkPanel({ url, success }: { url: string; success: string }) {
